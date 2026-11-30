@@ -52,11 +52,21 @@ if (str_contains($_SERVER['CONTENT_TYPE'] ?? '', 'application/json')) {
     $data = $_POST;
 }
 
-function field(array $d, string $k, int $max = 500): string {
+/**
+ * Read one field, stripped of control characters.
+ *
+ * Single-line fields lose CR and LF as well. That matters: the name, the
+ * programme and the service all end up in the mail SUBJECT, which is a header,
+ * so a newline there would let a caller append their own headers (Bcc, and so
+ * on) and send mail through this server. Only the message body keeps its line
+ * breaks, and it is never used in a header.
+ */
+function field(array $d, string $k, int $max = 500, bool $multiline = false): string {
     $v = is_string($d[$k] ?? null) ? trim($d[$k]) : '';
-    // Strip control characters; they have no place in a form field and are how
-    // header-injection attempts arrive.
-    $v = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $v) ?? '';
+    $pattern = $multiline
+        ? '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u'   // keep \t \n \r
+        : '/[\x00-\x1F\x7F]/u';                   // strip every control char
+    $v = preg_replace($pattern, '', $v) ?? '';
     return mb_substr($v, 0, $max);
 }
 
@@ -93,7 +103,7 @@ $phone     = field($data, 'phone', 50);
 $country   = field($data, 'country', 80);
 $programme = field($data, 'programme', 200);
 $service   = field($data, 'service', 100);
-$message   = field($data, 'message', 4000);
+$message   = field($data, 'message', 4000, true);   // the only field that keeps line breaks
 
 // --------------------------------------------------------------- validate ---
 if ($firstname === '' || $lastname === '') { fail('Please enter your first and last name.'); }
