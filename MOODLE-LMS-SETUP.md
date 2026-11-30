@@ -360,6 +360,19 @@ So the logged-out front page uses `0,6,7` and the logged-in one `0,5,6`.
 Setting `5` for logged-out visitors shows an empty list, since they have no
 enrolments.
 
+> **Superseded 30 Nov 2026** — once the full catalogue went in (28 courses across
+> two categories), the flat all-course list `6` became an unreadable wall and it
+> hid the OTHM / ELP distinction entirely. The front page now uses the category
+> combo instead:
+>
+> ```bash
+> php admin/cli/cfg.php --name=frontpage         --set='0,4,7'
+> php admin/cli/cfg.php --name=frontpageloggedin --set='0,5,4'
+> ```
+>
+> The empty default `Category 1` is hidden rather than deleted, so it does not
+> appear as an empty heading in the combo list.
+
 > Guest access still cannot submit work, see feedback, see grades, or have
 > completion tracked. It covers OTHM points 1, 2 and 6 only. Points 3, 4 and 5
 > need the `demo.learner` account.
@@ -436,6 +449,90 @@ Settings that matter:
 | Guest access | — | Enabled on the course, password optional |
 
 Create the demo learner with a realistic name, not "test test".
+
+### 4.1 Account policy — admin approval  ✅ COMPLETE (30 Nov 2026)
+
+**Nobody creates their own account.** A learner requests access (website contact
+form, email, phone); NOVA approves; an administrator then creates the account and
+Moodle emails the login details. Access can be stopped or removed at any time.
+
+Moodle core has no self-registration-with-approval queue — that needs the
+third-party `auth_approved` plugin, which has no confirmed Moodle 5.x release.
+Admin-created accounts reach the same end state with no extra code on a live
+site, so that is the model in use.
+
+Settings that enforce it:
+
+```bash
+php admin/cli/cfg.php --name=registerauth               --set=''   # no "Create new account" link
+php admin/cli/cfg.php --name=authpreventaccountcreation --set=1    # no auth plugin may auto-create
+php admin/cli/cfg.php --name=forcelogin                 --set=0    # catalogue stays public
+```
+
+`guestloginbutton=1`, `autologinguests=1` and guest access on course id 2 are
+**deliberately left on** for OTHM (see 2.3 and the reply at the end of this
+file). Guest access is enabled on that one course only — the other 27 have it
+disabled, so course material is not readable without an approved account.
+
+### 4.2 Creating an approved learner
+
+**Moodle UI** — *Site administration → Users → Accounts → Add a new user*:
+
+1. Authentication method: **Manual accounts**
+2. Username, email, first name, surname
+3. New password: tick **Generate password and notify user** — Moodle emails the
+   username and a one-time password, and forces a change at first login, so no
+   one at NOVA ever knows the learner's password
+4. Save, then *Site administration → Courses* → the course → **Participants →
+   Enrol users** → add them as **Student**
+
+**Command line** (faster, and the only sane route for several at once):
+
+```bash
+ssh -p 65002 u249715049@89.116.133.130
+php ~/nova-tools/create-learner.php --firstname="Ali" --lastname="Khan" \
+    --email="ali@example.com" --username="ali.khan" --courses="3,13"
+```
+
+Add `--dry-run` first to validate without writing. The script refuses duplicate
+usernames and duplicate emails before it changes anything.
+
+### 4.3 Stopping or removing a learner
+
+| Action | What happens | Reversible |
+|---|---|---|
+| **Suspend** | Login blocked at once, open sessions killed. Grades, submissions and enrolments kept. | Yes |
+| **Delete** | Record and personal data removed permanently. | **No** |
+
+Prefer suspend. Delete only when the record genuinely has to go — a suspended
+account still evidences what the learner did, which matters for an awarding body.
+
+**UI** — *Users → Browse list of users* → the eye icon suspends, the bin deletes.
+
+**Command line:**
+
+```bash
+php ~/nova-tools/manage-learner.php --user="ali.khan" --show
+php ~/nova-tools/manage-learner.php --user="ali.khan" --suspend
+php ~/nova-tools/manage-learner.php --user="ali.khan" --unsuspend
+php ~/nova-tools/manage-learner.php --user="ali.khan" --delete --confirm
+```
+
+The tool refuses to touch a site administrator, and refuses `--delete` without
+`--confirm`. Both scripts live in `tools/moodle/` in this repo and are deployed
+to `~/nova-tools/` on the server.
+
+### 4.4 Verified end to end (30 Nov 2026)
+
+Tested on the live site with a throwaway account, then deleted:
+
+- account created → **login-details email delivered** (SMTP via
+  `smtp.hostinger.com:465`)
+- forced password change set on first login
+- enrolled as Student, `is_enrolled` confirmed
+- suspended → `get_complete_user_data` confirmed login would be refused
+- unsuspended → access restored
+- deleted → gone from the user list
 
 ---
 
