@@ -90,6 +90,7 @@ $firstname = field($data, 'firstName', 80);
 $lastname  = field($data, 'lastName', 80);
 $email     = field($data, 'email', 150);
 $phone     = field($data, 'phone', 50);
+$country   = field($data, 'country', 80);
 $programme = field($data, 'programme', 200);
 $service   = field($data, 'service', 100);
 $message   = field($data, 'message', 4000);
@@ -113,6 +114,7 @@ if ($type === 'enrolment') {
     $body .= "Name      : {$name}\n";
     $body .= "Email     : {$email}\n";
     $body .= "Phone     : " . ($phone !== '' ? $phone : '(not given)') . "\n";
+    $body .= "Country   : " . ($country !== '' ? $country : '(not given)') . "\n";
     $body .= "Received  : {$when}\n\n";
     if ($message !== '') { $body .= "Background / notes:\n{$message}\n\n"; }
     $body .= str_repeat('-', 55) . "\n";
@@ -129,6 +131,7 @@ if ($type === 'enrolment') {
     $body .= "Name     : {$name}\n";
     $body .= "Email    : {$email}\n";
     $body .= "Phone    : " . ($phone !== '' ? $phone : '(not given)') . "\n";
+    if ($country !== '') { $body .= "Country  : {$country}\n"; }
     if ($service !== '') { $body .= "Interest : {$service}\n"; }
     $body .= "Received : {$when}\n\n";
     $body .= "Message:\n{$message}\n";
@@ -178,7 +181,7 @@ $ackheaders .= "Content-Type: text/plain; charset=UTF-8\r\n";
 
 // Keep a local copy so nothing is ever lost if an inbox filter eats the mail.
 @file_put_contents(LOG_DIR . '/submissions-' . date('Ym') . '.log',
-    "[{$when}] {$type} | {$name} | {$email} | {$phone} | {$programme}{$service}\n",
+    "[{$when}] {$type} | {$name} | {$email} | {$phone} | {$country} | {$programme}{$service}\n",
     FILE_APPEND | LOCK_EX);
 
 echo json_encode(['ok' => true]);
