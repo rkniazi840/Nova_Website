@@ -144,7 +144,12 @@
         <!-- Contact Form -->
         <div class="contact-form fade-up">
           <h3 style="font-size: 1.3rem; margin-bottom: 28px; color: var(--text-dark);">Send Us a Message</h3>
-          <form id="contactForm">
+          <form id="contactForm" novalidate>
+            <input type="hidden" name="type" value="contact">
+            <div style="position:absolute; left:-9999px;" aria-hidden="true">
+              <label for="contactWebsite">Leave this field empty</label>
+              <input type="text" id="contactWebsite" name="website" tabindex="-1" autocomplete="off">
+            </div>
             <div class="form-row">
               <div class="form-group">
                 <label for="firstName">First Name</label>
@@ -189,6 +194,7 @@
               Send Message
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </button>
+            <p class="form-status" role="status" aria-live="polite" style="margin-top:16px; display:none;"></p>
           </form>
         </div>
 

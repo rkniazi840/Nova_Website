@@ -80,15 +80,33 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // --- Contact form ---
-  const contactForm = document.getElementById('contactForm');
-  if (contactForm) {
-    contactForm.addEventListener('submit', (e) => {
+  // Real form submission. Both the contact form and the enrolment request form
+  // post to the same endpoint; `type` tells the backend which one it is.
+  const FORM_ENDPOINT = '/api/enrol-request.php';
+
+  const setStatus = (form, text, ok) => {
+    let el = form.querySelector('.form-status');
+    if (!el) {
+      el = document.createElement('p');
+      el.className = 'form-status';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      el.style.marginTop = '16px';
+      form.appendChild(el);
+    }
+    el.textContent = text;
+    el.style.display = text ? 'block' : 'none';
+    el.style.color = ok ? 'var(--secondary, #1e7a46)' : '#e74c3c';
+  };
+
+  const wireForm = (form) => {
+    if (!form) return;
+
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const formData = new FormData(contactForm);
-      const data = Object.fromEntries(formData.entries());
 
       let valid = true;
-      contactForm.querySelectorAll('[required]').forEach(field => {
+      form.querySelectorAll('[required]').forEach(field => {
         if (!field.value.trim()) {
           field.style.borderColor = '#e74c3c';
           valid = false;
@@ -96,34 +114,64 @@ document.addEventListener('DOMContentLoaded', () => {
           field.style.borderColor = '';
         }
       });
+      if (!valid) {
+        setStatus(form, 'Please fill in the highlighted fields.', false);
+        return;
+      }
 
-      if (!valid) return;
-
-      const btn = contactForm.querySelector('button[type="submit"]');
+      const btn = form.querySelector('button[type="submit"]');
       const originalText = btn.innerHTML;
       btn.innerHTML = 'Sending...';
       btn.disabled = true;
+      setStatus(form, '', true);
 
-      setTimeout(() => {
+      const payload = Object.fromEntries(new FormData(form).entries());
+      if (!payload.type) payload.type = 'contact';
+
+      try {
+        const res = await fetch(FORM_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json().catch(() => ({}));
+
+        if (!res.ok || !result.ok) {
+          throw new Error(result.error || 'Something went wrong. Please try again.');
+        }
+
         btn.innerHTML = `
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;">
             <path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/>
           </svg>
-          Message Sent!
+          Sent!
         `;
         btn.style.background = 'var(--secondary)';
         btn.style.color = '#fff';
+        setStatus(form,
+          payload.type === 'enrolment'
+            ? 'Thank you — your request has reached our academic team. We have emailed you a confirmation.'
+            : 'Thank you — your message has been sent. We have emailed you a confirmation.',
+          true);
+        form.reset();
 
         setTimeout(() => {
-          contactForm.reset();
           btn.innerHTML = originalText;
           btn.disabled = false;
           btn.style.background = '';
           btn.style.color = '';
-        }, 3000);
-      }, 1500);
+        }, 4000);
+
+      } catch (err) {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        setStatus(form, err.message || 'Could not send. Please email novaconsultingdoha@gmail.com directly.', false);
+      }
     });
-  }
+  };
+
+  wireForm(document.getElementById('contactForm'));
+  wireForm(document.getElementById('enrolForm'));
 
   // --- Smooth scroll for anchor links ---
   document.querySelectorAll('a[href^="#"]').forEach(anchor => {

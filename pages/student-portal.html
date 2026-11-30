@@ -97,6 +97,7 @@
               Enter the Learning Platform
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </a>
+            <p style="color: var(--text-muted); margin-top: 16px;">Don't have an account yet? <a href="#request-access" style="color: var(--secondary); font-weight: 600;">Request access to a programme</a>.</p>
           </div>
 
           <div class="contact-info-card">
@@ -142,6 +143,134 @@
 
           <h3 style="font-size: 1.3rem; margin-bottom: 16px; color: var(--text-dark);">Technical Requirements</h3>
           <p style="color: var(--text-muted); line-height: 1.8;">Any modern browser (Chrome, Edge, Firefox or Safari) on a desktop, tablet or mobile device. A stable internet connection is recommended for uploading assignments and viewing recorded sessions.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Request access -->
+  <section class="section" style="background: var(--bg-light, #f7f9fa);" id="request-access">
+    <div class="container">
+      <div class="contact-grid">
+
+        <div class="contact-info fade-up">
+          <div>
+            <div class="section-label">New Learners</div>
+            <h2 class="section-title" style="font-size: 1.8rem;">Request Access to a Programme</h2>
+            <p style="color: var(--text-muted); margin-bottom: 32px;">Accounts on the learning platform are not self-created. Send us the form and our academic team will review your application. Once you are approved, we create your account and email your sign-in details to you.</p>
+          </div>
+
+          <div class="contact-info-card">
+            <div class="contact-info-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <div>
+              <h4>1. Send your request</h4>
+              <p>Tell us which qualification or programme you are applying for. No account is created at this stage.</p>
+            </div>
+          </div>
+
+          <div class="contact-info-card">
+            <div class="contact-info-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <div>
+              <h4>2. We review and approve</h4>
+              <p>Our academic team checks your application and contacts you if anything further is needed.</p>
+            </div>
+          </div>
+
+          <div class="contact-info-card">
+            <div class="contact-info-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <div>
+              <h4>3. Your sign-in details arrive</h4>
+              <p>Your username and a one-time password are emailed to you. You choose your own password at first sign-in.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-form fade-up">
+          <h3 style="font-size: 1.3rem; margin-bottom: 28px; color: var(--text-dark);">Enrolment Request</h3>
+          <form id="enrolForm" novalidate>
+            <input type="hidden" name="type" value="enrolment">
+            <div style="position:absolute; left:-9999px;" aria-hidden="true">
+              <label for="enrolWebsite">Leave this field empty</label>
+              <input type="text" id="enrolWebsite" name="website" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="enrolFirstName">First Name</label>
+                <input type="text" id="enrolFirstName" name="firstName" placeholder="Your first name" required>
+              </div>
+              <div class="form-group">
+                <label for="enrolLastName">Last Name</label>
+                <input type="text" id="enrolLastName" name="lastName" placeholder="Your last name" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="enrolEmail">Email Address</label>
+                <input type="email" id="enrolEmail" name="email" placeholder="you@example.com" required>
+              </div>
+              <div class="form-group">
+                <label for="enrolPhone">Phone Number</label>
+                <input type="tel" id="enrolPhone" name="phone" placeholder="+974 XXXX XXXX">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="enrolProgramme">Programme You Are Applying For</label>
+              <select id="enrolProgramme" name="programme" required>
+                <option value="">Select a programme</option>
+                <optgroup label="OTHM Qualifications">
+                  <option>OTHM Level 7 Diploma in Environmental and Sustainability Management</option>
+                  <option>OTHM Level 7 Diploma in Risk Management</option>
+                  <option>OTHM Level 6 Diploma in Teaching and Learning</option>
+                  <option>OTHM Level 6 Diploma in Occupational Health and Safety</option>
+                  <option>OTHM Level 5 Certificate in Teaching Learners with Special Educational Needs and Disabilities</option>
+                  <option>OTHM Level 4 Diploma in Education and Training Management</option>
+                  <option>OTHM Level 4 Diploma in Tourism and Hospitality Management</option>
+                  <option>OTHM Level 4 Diploma in Early Childhood Education</option>
+                  <option>OTHM Level 3 Diploma in Logistics, Supply Chain and Operations Management</option>
+                  <option>OTHM Level 3 Diploma in Beauty Therapy</option>
+                </optgroup>
+                <optgroup label="ELP — International">
+                  <option>LEED — Leadership in Energy and Environmental Design</option>
+                  <option>ISO 45001 (Occupational Health &amp; Safety)</option>
+                  <option>Noise Impact Assessment</option>
+                  <option>Air Quality &amp; Dispersion Modelling</option>
+                  <option>Environmental Impact Assessment (EIA)</option>
+                </optgroup>
+                <optgroup label="ELP">
+                  <option>Sustainability Reporting</option>
+                  <option>Energy Audit</option>
+                  <option>Ecosystem &amp; Flora / Fauna Assessments</option>
+                  <option>Environmental Permit Support (CTE / CTO)</option>
+                  <option>GHG Accounting &amp; Verification</option>
+                  <option>ESG Strategy &amp; Reporting</option>
+                  <option>Waste Management Planning</option>
+                  <option>Green Building Consultancy (GSAS / LEED)</option>
+                  <option>Environmental Compliance Audit</option>
+                  <option>Hydroponics Consultation</option>
+                  <option>Life Cycle Assessment (LCA)</option>
+                  <option>Construction Environmental Management Plan (CEMP)</option>
+                </optgroup>
+                <option>Not sure yet — please advise</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="enrolMessage">Background (optional)</label>
+              <textarea id="enrolMessage" name="message" placeholder="Your current role, qualifications, or anything else we should know..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+              Send Enrolment Request
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+            <p class="form-status" role="status" aria-live="polite" style="margin-top:16px; display:none;"></p>
+          </form>
         </div>
 
       </div>
